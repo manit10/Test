@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GeoGuru - The Ultimate Geography Quiz</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌏</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Animated Background Particles -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- Ambassador Mascot (Floating) -->
+    <div id="ambassador" class="ambassador" onclick="ambassadorSpeak()">
+        <div class="ambassador-body">
+            <div class="ambassador-face">
+                <div class="ambassador-hair"></div>
+                <div class="ambassador-glasses">
+                    <div class="glass left"></div>
+                    <div class="glass right"></div>
+                </div>
+                <div class="ambassador-mustache"></div>
+                <div class="ambassador-smile"></div>
+            </div>
+            <div class="ambassador-hand wave">🤚</div>
+        </div>
+        <div id="ambassador-speech" class="ambassador-speech hidden">
+            <p id="ambassador-text"></p>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div id="app">
+
+        <!-- SCREEN: Splash / Home -->
+        <section id="screen-home" class="screen active">
+            <div class="home-content">
+                <div class="logo-container">
+                    <div class="globe-animation">🌏</div>
+                    <h1 class="app-title">
+                        <span class="title-geo">Geo</span><span class="title-guru">Guru</span>
+                    </h1>
+                    <p class="tagline">Master the World, One Country at a Time</p>
+                </div>
+
+                <div class="home-stats glass-card">
+                    <div class="stat">
+                        <span class="stat-value" id="home-streak">0</span>
+                        <span class="stat-label">Day Streak 🔥</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-value" id="home-xp">0</span>
+                        <span class="stat-label">Total XP ⭐</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-value" id="home-rank">Newbie</span>
+                        <span class="stat-label">Rank 🏆</span>
+                    </div>
+                </div>
+
+                <div class="home-menu">
+                    <button class="menu-btn primary-btn" onclick="startGame('capitals')">
+                        <span class="btn-icon">🏛️</span>
+                        <span class="btn-text">Capital Quest</span>
+                        <span class="btn-desc">Guess the capital city</span>
+                    </button>
+                    <button class="menu-btn secondary-btn" onclick="startGame('flags')">
+                        <span class="btn-icon">🏳️</span>
+                        <span class="btn-text">Flag Frenzy</span>
+                        <span class="btn-desc">Identify the flag</span>
+                    </button>
+                    <button class="menu-btn tertiary-btn" onclick="startGame('mixed')">
+                        <span class="btn-icon">🌀</span>
+                        <span class="btn-text">World Challenge</span>
+                        <span class="btn-desc">Mixed questions - ultimate test</span>
+                    </button>
+                    <button class="menu-btn daily-btn" onclick="startDailyChallenge()">
+                        <span class="btn-icon">📅</span>
+                        <span class="btn-text">Daily Puzzle</span>
+                        <span class="btn-desc">Today's capital challenge</span>
+                        <span class="daily-badge" id="daily-badge">NEW</span>
+                    </button>
+                </div>
+
+                <div class="home-footer">
+                    <button class="icon-btn" onclick="showScreen('screen-leaderboard')">🏆 Leaderboard</button>
+                    <button class="icon-btn" onclick="showScreen('screen-settings')">⚙️ Settings</button>
+                    <button class="icon-btn" onclick="showScreen('screen-whatsapp')">💬 WhatsApp Reminder</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCREEN: Game -->
+        <section id="screen-game" class="screen">
+            <div class="game-header">
+                <button class="back-btn" onclick="confirmQuit()">✕</button>
+                <div class="game-progress">
+                    <div class="progress-bar">
+                        <div id="progress-fill" class="progress-fill"></div>
+                    </div>
+                    <span id="question-counter" class="question-counter">1/10</span>
+                </div>
+                <div class="game-score">
+                    <span id="game-score">0</span> ⭐
+                </div>
+            </div>
+
+            <div class="game-body">
+                <!-- Timer -->
+                <div class="timer-container">
+                    <svg class="timer-svg" viewBox="0 0 100 100">
+                        <circle class="timer-bg" cx="50" cy="50" r="45"/>
+                        <circle id="timer-ring" class="timer-ring" cx="50" cy="50" r="45"/>
+                    </svg>
+                    <span id="timer-text" class="timer-text">15</span>
+                </div>
+
+                <!-- Question Area -->
+                <div id="question-area" class="question-area">
+                    <div id="question-flag" class="question-flag hidden"></div>
+                    <h2 id="question-text" class="question-text"></h2>
+                    <p id="question-hint" class="question-hint hidden"></p>
+                </div>
+
+                <!-- Answer Options -->
+                <div id="options-container" class="options-container">
+                    <!-- Dynamically generated -->
+                </div>
+
+                <!-- Streak Indicator -->
+                <div id="streak-indicator" class="streak-indicator hidden">
+                    <span id="streak-count">🔥 0</span>
+                </div>
+            </div>
+
+            <!-- Correct/Wrong Overlay -->
+            <div id="answer-overlay" class="answer-overlay hidden">
+                <div class="overlay-content">
+                    <div id="overlay-icon" class="overlay-icon"></div>
+                    <h3 id="overlay-text"></h3>
+                    <p id="overlay-detail"></p>
+                    <p id="overlay-fun-fact" class="fun-fact"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCREEN: Results -->
+        <section id="screen-results" class="screen">
+            <div class="results-content">
+                <div id="results-animation" class="results-animation"></div>
+                <h2 id="results-title" class="results-title"></h2>
+                <div class="results-score-card glass-card">
+                    <div class="big-score">
+                        <span id="results-score">0</span>/<span id="results-total">10</span>
+                    </div>
+                    <div class="results-stats">
+                        <div class="result-stat">
+                            <span class="result-stat-val" id="results-xp">+0</span>
+                            <span class="result-stat-label">XP Earned</span>
+                        </div>
+                        <div class="result-stat">
+                            <span class="result-stat-val" id="results-streak">0</span>
+                            <span class="result-stat-label">Best Streak</span>
+                        </div>
+                        <div class="result-stat">
+                            <span class="result-stat-val" id="results-accuracy">0%</span>
+                            <span class="result-stat-label">Accuracy</span>
+                        </div>
+                        <div class="result-stat">
+                            <span class="result-stat-val" id="results-time">0s</span>
+                            <span class="result-stat-label">Avg Time</span>
+                        </div>
+                    </div>
+                </div>
+                <div id="results-ambassador" class="results-ambassador"></div>
+                <div class="results-actions">
+                    <button class="menu-btn primary-btn" onclick="playAgain()">🔄 Play Again</button>
+                    <button class="menu-btn secondary-btn" onclick="showScreen('screen-home')">🏠 Home</button>
+                    <button class="menu-btn" onclick="shareResults()">📤 Share Results</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCREEN: Daily Challenge -->
+        <section id="screen-daily" class="screen">
+            <div class="daily-content">
+                <button class="back-btn" onclick="showScreen('screen-home')" style="position:absolute;top:20px;left:20px;">✕</button>
+                <h2 class="daily-title">📅 Daily Capital Puzzle</h2>
+                <p class="daily-date" id="daily-date"></p>
+                <div class="daily-card glass-card">
+                    <div id="daily-flag" class="daily-flag"></div>
+                    <h3 id="daily-country" class="daily-country"></h3>
+                    <p class="daily-prompt">What is the capital of this country?</p>
+                    <div id="daily-guess-area" class="daily-guess-area">
+                        <div id="daily-letter-boxes" class="letter-boxes"></div>
+                        <input type="text" id="daily-input" class="daily-input" placeholder="Type your answer..." autocomplete="off" maxlength="30">
+                        <button id="daily-submit" class="menu-btn primary-btn" onclick="submitDailyGuess()">Submit Guess</button>
+                        <div id="daily-attempts" class="daily-attempts"></div>
+                    </div>
+                    <div id="daily-result" class="daily-result hidden"></div>
+                </div>
+                <div id="daily-share-btn" class="hidden">
+                    <button class="menu-btn secondary-btn" onclick="shareDailyResult()">📤 Share on WhatsApp</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCREEN: Leaderboard -->
+        <section id="screen-leaderboard" class="screen">
+            <div class="lb-content">
+                <button class="back-btn" onclick="showScreen('screen-home')" style="position:absolute;top:20px;left:20px;">✕</button>
+                <h2 class="section-title">🏆 Hall of Fame</h2>
+                <div class="lb-tabs">
+                    <button class="lb-tab active" onclick="switchLBTab(this, 'all-time')">All Time</button>
+                    <button class="lb-tab" onclick="switchLBTab(this, 'weekly')">This Week</button>
+                </div>
+                <div id="leaderboard-list" class="lb-list">
+                    <!-- Generated -->
+                </div>
+                <div class="lb-you glass-card">
+                    <span class="lb-rank">#<span id="lb-your-rank">-</span></span>
+                    <span class="lb-name">You</span>
+                    <span class="lb-score" id="lb-your-score">0 XP</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCREEN: WhatsApp Reminder -->
+        <section id="screen-whatsapp" class="screen">
+            <div class="wa-content">
+                <button class="back-btn" onclick="showScreen('screen-home')" style="position:absolute;top:20px;left:20px;">✕</button>
+                <h2 class="section-title">💬 Daily WhatsApp Reminder</h2>
+                <div class="wa-card glass-card">
+                    <div class="wa-icon">📱</div>
+                    <p class="wa-desc">Get today's capital puzzle delivered to your WhatsApp every morning! Never miss your daily brain workout.</p>
+                    <div class="wa-form">
+                        <div class="input-group">
+                            <label>Phone Number (with country code)</label>
+                            <div class="phone-input">
+                                <span class="phone-prefix">+</span>
+                                <input type="tel" id="wa-phone" placeholder="91 98765 43210" maxlength="15">
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label>Reminder Time</label>
+                            <select id="wa-time">
+                                <option value="07:00">7:00 AM - Early Bird 🐦</option>
+                                <option value="08:00" selected>8:00 AM - Morning Fresh ☀️</option>
+                                <option value="09:00">9:00 AM - With Chai ☕</option>
+                                <option value="12:00">12:00 PM - Lunch Break 🍽️</option>
+                                <option value="18:00">6:00 PM - Evening Relax 🌅</option>
+                                <option value="21:00">9:00 PM - Night Owl 🦉</option>
+                            </select>
+                        </div>
+                        <button id="wa-subscribe-btn" class="menu-btn primary-btn wa-btn" onclick="subscribeWhatsApp()">
+                            <span class="btn-icon">✅</span>
+                            <span class="btn-text">Enable Daily Reminders</span>
+                        </button>
+                        <div id="wa-status" class="wa-status hidden"></div>
+                    </div>
+                    <div class="wa-preview glass-card">
+                        <p class="wa-preview-title">Preview:</p>
+                        <div class="wa-message">
+                            <p>🌏 <b>GeoGuru Daily Puzzle!</b></p>
+                            <p>🇮🇳 What is the capital of <b>India</b>?</p>
+                            <p>🔗 Tap to play: geoguru.app/daily</p>
+                            <p class="wa-time-stamp">8:00 AM</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCREEN: Settings -->
+        <section id="screen-settings" class="screen">
+            <div class="settings-content">
+                <button class="back-btn" onclick="showScreen('screen-home')" style="position:absolute;top:20px;left:20px;">✕</button>
+                <h2 class="section-title">⚙️ Settings</h2>
+                <div class="settings-list">
+                    <div class="setting-item glass-card">
+                        <span class="setting-label">Sound Effects</span>
+                        <label class="toggle">
+                            <input type="checkbox" id="setting-sound" checked onchange="saveSetting('sound', this.checked)">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-item glass-card">
+                        <span class="setting-label">Vibration</span>
+                        <label class="toggle">
+                            <input type="checkbox" id="setting-vibration" checked onchange="saveSetting('vibration', this.checked)">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-item glass-card">
+                        <span class="setting-label">Difficulty</span>
+                        <select id="setting-difficulty" class="setting-select" onchange="saveSetting('difficulty', this.value)">
+                            <option value="easy">Easy (20s timer)</option>
+                            <option value="medium" selected>Medium (15s timer)</option>
+                            <option value="hard">Hard (10s timer)</option>
+                            <option value="expert">Expert (7s timer)</option>
+                        </select>
+                    </div>
+                    <div class="setting-item glass-card">
+                        <span class="setting-label">Questions per Round</span>
+                        <select id="setting-questions" class="setting-select" onchange="saveSetting('questionsPerRound', this.value)">
+                            <option value="5">5 Questions</option>
+                            <option value="10" selected>10 Questions</option>
+                            <option value="15">15 Questions</option>
+                            <option value="20">20 Questions</option>
+                        </select>
+                    </div>
+                    <div class="setting-item glass-card">
+                        <span class="setting-label">Region Focus</span>
+                        <select id="setting-region" class="setting-select" onchange="saveSetting('region', this.value)">
+                            <option value="all" selected>All Countries 🌍</option>
+                            <option value="asia">Asia 🌏</option>
+                            <option value="europe">Europe 🌍</option>
+                            <option value="africa">Africa 🌍</option>
+                            <option value="americas">Americas 🌎</option>
+                            <option value="oceania">Oceania 🏝️</option>
+                        </select>
+                    </div>
+                    <div class="setting-item glass-card">
+                        <span class="setting-label">Ambassador Buddy</span>
+                        <label class="toggle">
+                            <input type="checkbox" id="setting-ambassador" checked onchange="saveSetting('ambassador', this.checked)">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <button class="menu-btn danger-btn" onclick="resetProgress()">🗑️ Reset All Progress</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Confetti Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <script src="data.js"></script>
+    <script src="game.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
